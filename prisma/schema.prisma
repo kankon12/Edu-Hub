@@ -37,7 +37,7 @@ model User {
   id                  String     @id @default(uuid())
   name                String
   email               String     @unique
-  emailVerifide       Boolean    @default(true)
+  emailVerified       Boolean    @default(true)
   Image               String?
   role                Role       @default(STUDENT)
   status              UserStatus @default(ACTIVE)

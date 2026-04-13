@@ -31,7 +31,7 @@ const getAllcategory = catchAsync(async(req:Request,res:Response)=>{
 
 const deleteCategory = catchAsync(async (req:Request,res:Response)=>{
   const id = req.params.id
-  const result = categoryServices.deleteCategory(id as string)
+  const result = await categoryServices.deleteCategory(id as string)
 
   sendResponse(res, {
         httpStatusCode: 200,

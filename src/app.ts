@@ -1,6 +1,8 @@
 import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import { allRoutes } from './router';
+import { notFound } from './middlweare/notFound';
+import { globalErrorHandler } from './middlweare/globalErrorHandler';
 
 const app: Application = express();
 
@@ -15,5 +17,8 @@ app.use(cors());
 app.get('/', (req: Request, res: Response) => {
   res.send('Hello from Edu-Hub !');
 });
+
+app.use(notFound)
+app.use(globalErrorHandler)
 
 export default app;
