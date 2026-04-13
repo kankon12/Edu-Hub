@@ -1,0 +1,176 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+// This is your Prisma schema file
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+// enum
+enum Role {
+  INSTRUCTOR
+  STUDENT
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+  DELETED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+//user
+model User {
+  id                  String     @id @default(uuid())
+  name                String
+  email               String     @unique
+  emailVerifide       Boolean    @default(true)
+  Image               String?
+  role                Role       @default(STUDENT)
+  status              UserStatus @default(ACTIVE)
+  needPasswoardChange Boolean    @default(false)
+  isDeleted           Boolean    @default(false)
+  createdAt           DateTime
+  updatedAt           DateTime
+
+  sessions Session[]
+
+  accounts   Account[]
+  Instructor Instructor?
+  Student Student?
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id @default(uuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
+}
+
+// all category 
+
+model Category {
+  id          String  @id @default(uuid())
+  title       String  @db.VarChar(200)
+  description String? @db.VarChar(350)
+  icon        String?
+  isDeleted   Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  Instructor_Category Instructor_Category[]
+
+  @@index([isDeleted], name: "isDeleted_index")
+  @@index([title], name: "title_index")
+  @@map("Categorys")
+}
+
+// Instructor details
+model Instructor {
+  id           String  @id @default(uuid())
+  name         String
+  email        String  @unique
+  profilePhoto String?
+  phoneNumber  String?
+  adress       String?
+
+  regestationNumber String   @unique
+  experience        Int      @default(0)
+  gender            Gender
+  apointmentFee     Float    @default(0)
+  qualification     String?
+  currentWorkPlace  String?
+  degnation         Float    @default(0.0)
+  isDeleted         Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  userId   String                @unique
+  user     User                  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  Category Instructor_Category[]
+
+  @@index([email], name: "email_index")
+  @@index([isDeleted], name: "tutor_isDeleted_index")
+  @@map("Instructors")
+}
+
+model Instructor_Category {
+  id           String   @id @default(ulid())
+  instructorId String
+  categoryId   String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  instructor Instructor @relation(fields: [instructorId], references: [id])
+  category   Category   @relation(fields: [categoryId], references: [id])
+
+  @@unique([instructorId, categoryId])
+  @@index([instructorId], name: "InstructorId_index")
+  @@index([categoryId], name: "categoryid_index")
+  @@map("Instructor_Categorys")
+}
+
+// Student
+model Student {
+  id             String   @id @default(uuid())
+  userId  String @unique
+  name           String   @db.VarChar(30)
+  email          String   @unique
+  profilePhoto   String?
+  phoneNumber String?
+  adress         String?
+  isdeleted      Boolean  @default(false)
+  deletedAt DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user User @relation(fields: [userId],references: [id])
+}
